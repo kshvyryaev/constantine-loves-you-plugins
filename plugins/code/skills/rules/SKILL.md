@@ -4,11 +4,12 @@ description: >
   The owner's code-quality rules for writing and reviewing code in any language: one concern in one
   place, single responsibility, explicit behaviour, clear names, small methods, smallest diff.
   Internal skill, loaded inside subagents of code:write and code:review.
-  Use when a brief or user says "load code:rules", "apply the code rules", "self-check against
-  code:rules", "check this diff rule by rule", "примени правила кода", "проверь по правилам кода",
-  "напиши по правилам code:rules", "проверь дифф по каждому правилу".
-  Don't use when: the user wants a full review of a change (use code:review), code written from a
-  plan (use code:write), a task planned (use code:plan), or the skill packs checked (use code:setup).
+  Use when a brief or user says "load code:rules", "apply code:rules", "self-check against
+  code:rules", "check only against code:rules", "примени code:rules", "проверь только по
+  code:rules", "напиши по правилам code:rules".
+  Don't use when: the user asks to check or review a diff without naming code:rules (use
+  code:review), wants code written from a plan (use code:write), a task planned (use code:plan), or
+  the skill packs checked (use code:setup).
 user-invocable: false
 metadata:
   version: 1.0.0
@@ -24,7 +25,7 @@ Role: keeper of the owner's code rules, distilled from review comments on real m
 ## Critical rules
 
 1. **Every rule is blocking.** One violation fails the check. Never soften, skip or reinterpret a rule to fit the code.
-2. **Evidence or nothing.** A violation is reported as `file:line` plus the quoted line. No line, no finding.
+2. **Evidence or nothing.** A violation is reported as `file:line` plus the quoted line. For something missing (a plan decision with no hunk, a test not moved) cite the line that demands it. No line, no finding.
 3. **Precedence:** user instructions and the agreed plan, then these rules, then advice from any other skill.
 4. **New code only.** Apply the rules to the change. Never refactor existing code to match them (rule 9).
 5. **Review mode changes no files.**
@@ -34,10 +35,10 @@ Role: keeper of the owner's code rules, distilled from review comments on real m
 | Element | Value |
 |---|---|
 | Trigger | A brief from `code:write` or `code:review` names this skill; or the user asks to apply or check the code rules |
-| Inputs | Mode (`write` or `review`; unstated: asked for code means `write`, asked for findings means `review`), scope (task files, or a diff definition: base ref, head ref, uncommitted yes/no), optional plan path |
-| Preconditions | Read access to the repository; a way to produce the diff (version control or the list of changed files). No other skill, pack or client tool is needed. This skill runs inside one agent and dispatches none |
+| Inputs | Mode (`write` or `review`; unstated: asked for code means `write`, asked for findings means `review`), scope (task files, or a diff definition: base ref, head ref, uncommitted yes/no; unstated: the current branch against its merge-base with the default branch plus uncommitted changes — name the scope you used), optional plan path |
+| Preconditions | Review mode: read access to the repository and a way to produce the diff (version control or the list of changed files). Write mode: also write access to the task's files and the build and test commands from the brief, the plan or the repository's docs; if they cannot run here, say so in the report instead of claiming the checkpoint. No other skill, pack or client tool is needed; this skill runs inside one agent and dispatches none |
 | Done | Every rule 1–14 has a verdict; the output matches Output format |
-| Stop | No diff for the scope: return `NO DIFF` with the command tried. Never review the whole repository instead |
+| Stop | No diff for the scope: return `NO DIFF` with the command tried; never review the whole repository instead. Write mode: the build or tests still fail after two attempts |
 | Boundaries | No correctness, security or performance review, and no merging of other reviewers' findings: that is `code:review` |
 
 ## Rules
@@ -61,16 +62,16 @@ Each rule: the instruction, then **Check** — what makes it a violation.
 
 ## Workflow
 
-Copy the checklist into your reply, fill it rule by rule and do not report while any rule has no verdict:
+Copy this line into your reply, replace each `?` rule by rule with `OK`, `VIOLATED` or `N/A` plus the reason, and do not report while a `?` is left:
 
 ```text
-Rules: 1[ ] 2[ ] 3[ ] 4[ ] 5[ ] 6[ ] 7[ ] 8[ ] 9[ ] 10[ ] 11[ ] 12[ ] 13[ ] 14[ ]   (OK / VIOLATED / N/A + reason)
+Rules: 1 ?, 2 ?, 3 ?, 4 ?, 5 ?, 6 ?, 7 ?, 8 ?, 9 ?, 10 ?, 11 ?, 12 ?, 13 ?, 14 ?
 ```
 
 **Write mode**
 
 1. Read the neighbours: the nearest files of the same kind and the plan's decisions. Checkpoint: you can name the file whose shape you copy.
-2. Write the code for the task. Checkpoint: it builds and the task's tests pass.
+2. Write the code for the task. Checkpoint: it builds and the task's tests pass; otherwise fix and re-run, and after two failed attempts stop and report `BUILD FAILED` or `TESTS FAILED` with the command and the first error line.
 3. Self-check the diff against rules 1–14 in order and fix each violation. Checkpoint: every rule has a verdict.
 4. Report violations you could not fix, each with the reason. Checkpoint: the report matches Output format.
 
@@ -83,8 +84,9 @@ Rules: 1[ ] 2[ ] 3[ ] 4[ ] 5[ ] 6[ ] 7[ ] 8[ ] 9[ ] 10[ ] 11[ ] 12[ ] 13[ ] 14[ 
 
 ## Output format
 
-- Review mode, one line per violation: `Blocker | file:line | code:rules N short name | problem, quoting the line | fix`, then the filled `Rules:` line, then `Verdict: PASS` (no violations) or `Verdict: FAIL`.
-- Write mode: the filled `Rules:` line, then `Unfixed:` with the same finding lines, or `Unfixed: none`.
+- Review mode, these lines and nothing else — no rewritten code, no offer to apply fixes: one line per violation `Blocker | file:line | code:rules N short name | problem, quoting the line | fix`, then the filled `Rules:` line, then `Verdict: PASS` (no violations) or `Verdict: FAIL`.
+- Write mode, these lines and nothing else: the filled `Rules:` line, then `Unfixed:` with the same finding lines, or `Unfixed: none`.
+- A brief that sets its own return format, size limit or no-findings line wins over the two shapes above: write violations in its format and keep the filled `Rules:` line as the only extra line.
 
 ## Troubleshooting
 

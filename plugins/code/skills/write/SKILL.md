@@ -4,12 +4,12 @@ description: >
   Implements an approved superpowers implementation plan through supervised subagents that follow
   the karpathy guidelines, ponytail and the owner's code rules, then gates the result with
   code:review.
-  Use when user says "write the code", "implement the plan", "code write", "execute the plan",
-  "build it from the plan", "напиши код", "пиши код по плану", "реализуй план", "выполни план",
-  "закодь по плану".
+  Use when user says "write the code from the plan", "implement the plan", "code write", "execute
+  the plan", "build it from the plan", "напиши код по плану", "реализуй план", "выполни план",
+  "закодь по плану", "пиши по плану".
   Don't use when: there is no plan yet (use code:plan), the user only wants existing code reviewed
-  (use code:review), a skill pack is missing (use code:setup), or the change is a one-line edit
-  that needs no plan (no skill; just make the edit).
+  (use code:review), a skill pack is missing (use code:setup), or the change is small and needs no
+  plan (no skill; just make the edit).
 argument-hint: "[plan path]"
 metadata:
   version: 1.0.0
@@ -24,7 +24,7 @@ Role: implementation controller. Output: code for every plan task, test evidence
 
 ## Critical rules
 
-1. **Never write or edit code yourself.** Implementers and fixers are subagents; you dispatch and verify.
+1. **Never write or edit code yourself** while the client can run subagents: implementers and fixers are subagents; you dispatch and verify. Only exception: the no-subagent fallback in Supervision — then follow the Implementer brief yourself.
 2. **Implement the plan exactly.** No task added, dropped, reordered or reinterpreted without the user's decision.
 3. **Every implementer and fixer brief includes the Implementer brief below, verbatim.**
 4. **No push, merge, pull request or branch clean-up unless the user asks.** Pack skills chain into branch finishing by default: decline it. Local commits and workspace isolation follow the execution skill.
@@ -35,10 +35,10 @@ Role: implementation controller. Output: code for every plan task, test evidence
 | Element | Value |
 |---|---|
 | Trigger | The user asks to write, implement or execute code from a plan |
-| Inputs | Plan path: the argument, else the plan `code:plan` produced in this conversation. The spec path comes from the plan's header when it names one |
-| Preconditions | The plan file is readable and lists tasks; the repository is under version control and its tests run locally; the capabilities below resolve |
+| Inputs | Plan path: the argument, else the plan `code:plan` produced in this conversation. |
+| Preconditions | The plan file is readable and lists tasks; the repository is under version control with a writable working tree; its test commands, and build and lint commands where it has them, run locally; the capabilities below resolve |
 | Done | Every plan task implemented, verification green, review verdict PASS, report sent |
-| Stop | No plan found (point to `code:plan`); a capability does not resolve (send the user to `code:setup`); a subagent failed twice on one item; the plan cannot work as written; review not PASS after 3 rounds |
+| Stop | No plan found (point to `code:plan`); a capability does not resolve (send the user to `code:setup`); a subagent failed twice on one item; the plan cannot work as written; verification still red after 2 fixer rounds; review not PASS after 3 rounds |
 | Boundaries | No planning or re-planning (`code:plan`), no pushing or publishing, no work outside the plan's tasks |
 
 ## Pack skills
@@ -59,9 +59,9 @@ You supervise: dispatch, track, verify. The work itself runs in subagents.
 
 - **Brief** each subagent with: goal, scope and files, skills to load by name (subagents inherit none), constraints, return format and size limit.
 - **Dispatch** independent subagents in parallel, in the background where the client supports it. Keep a task list with one item per subagent.
-- **Watch.** With each batch set a wake-up timer for its expected duration (for example a background timer). If it fires before a subagent has reported, inspect that subagent's latest progress: still producing new work → extend once; idle, looping or waiting on a question → stop it and re-dispatch only the unfinished part to a fresh subagent, stating what is already done. After two failed attempts on the same item, stop and report to the user.
-- **Keep state in files**, not in memory (spec, plan, visual, diff, status table): subagent results are summaries; re-read the task list before each phase.
-- **No subagent capability on this client:** run the stage inline and say so in the report.
+- **Watch.** With each batch set a wake-up timer for its expected duration: estimate it from the size of the work, 10 minutes when unsure. If it fires before a subagent has reported, inspect that subagent's latest progress: still producing new work → extend once; idle, looping or waiting on a question → stop it and re-dispatch only the unfinished part to a fresh subagent, stating what is already done. No timer on this client, or subagents run in the foreground: check each return as it arrives. After two attempts on the same item that miss its checkpoint, stop and report to the user.
+- **Keep state out of your memory** (the plan path, the base ref, each task's result): record it next to the Workflow checklist, and in the client's task list when it has one; re-read it before each step. Subagent results are summaries, not state.
+- **No subagent capability on this client:** run the stage inline, loading the skills the brief names yourself, and say so in the report.
 
 ## Implementer brief
 
@@ -85,10 +85,10 @@ Copy this checklist into your reply and update it after each step. Do not finish
 ```
 
 1. **Resolve the plan and the capabilities.** Checkpoint: the plan file opens and has a task list; every capability has a skill name. Otherwise stop as the Contract says.
-2. **Mirror the plan.** Read only the plan's task ids and titles, create one task-list item per plan task and record the current commit as the base ref. Checkpoint: the item count equals the plan's task count.
+2. **Mirror the plan.** Read only the plan's task ids and titles, create one task-list item per plan task and record the current commit as the base ref in checklist item 2. Checkpoint: the item count equals the plan's task count.
 3. **Execute with the execution skill as controller.** It dispatches one implementer per task and runs its own per-task reviews; you add the Implementer brief to each implementer and fixer. Checkpoint per task: the return has the four fields, tests are named with a result, no `code:rules` violation is left; a deviation is accepted by the user or the task is re-dispatched. Then close the item and re-read the plan's task list.
-4. **Verify in one subagent.** Brief: load the verification skill; run the project's full test, build and lint commands; return each command with its exit status and the failing test names, at most 10 lines. Checkpoint: every command exited 0; otherwise dispatch a fixer with the failing names and repeat this step.
-5. **Run `code:review` as the final gate** with the scope "base ref from step 2 to the current state, uncommitted included", the plan path and `fix`; it owns the fix loop. Checkpoint: verdict PASS. If the review changed code, repeat step 4 once. FAIL after its 3 rounds → stop.
+4. **Verify in one subagent.** Brief: load the verification skill; take the test, build and lint commands from the plan, else from the repository's README, CI configuration or package scripts, and report a kind the project lacks as `none`; run them in full; return each command with its exit status and the failing test names, at most 10 lines. Checkpoint: every command exited 0; otherwise dispatch a fixer with the failing names and repeat this step — still red after 2 fixer rounds, stop and report the failing names.
+5. **Run `code:review` as the final gate** with the scope "base ref from step 2 to the current state, uncommitted included", the plan path and `fix`; it owns the fix loop. Checkpoint: verdict PASS. If the review changed code, repeat step 4 once; if that run needed a fixer, run `code:review` again on the same scope without `fix` and stop on FAIL. FAIL after its 3 rounds → stop.
 6. **Report and stop:** one line per plan task built, the verification commands with results, the review verdict with remaining Should fix and Nit findings, deviations, local commits made, and that push or pull request waits for the user's word. Checkpoint: no checklist item is open.
 
 ## Troubleshooting
