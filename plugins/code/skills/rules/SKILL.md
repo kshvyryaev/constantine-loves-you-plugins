@@ -37,8 +37,8 @@ Role: keeper of the owner's code rules, distilled from review comments on real m
 | Trigger | A brief from `code:write` or `code:review` names this skill; or the user asks to apply or check the code rules |
 | Inputs | Mode (`write` or `review`; unstated: asked for code means `write`, asked for findings means `review`), scope (task files, or a diff definition: base ref, head ref, uncommitted yes/no; unstated: the current branch against its merge-base with the default branch plus uncommitted changes — name the scope you used), optional plan path |
 | Preconditions | Review mode: read access to the repository and a way to produce the diff (version control or the list of changed files). Write mode: also write access to the task's files and the build and test commands from the brief, the plan or the repository's docs; if they cannot run here, say so in the report instead of claiming the checkpoint. No other skill, pack or client tool is needed; this skill runs inside one agent and dispatches none |
-| Done | Every rule 1–14 has a verdict; the output matches Output format |
-| Stop | No diff for the scope: return `NO DIFF` with the command tried; never review the whole repository instead. Write mode: the build or tests still fail after two attempts |
+| Done | Every rule 1–14 has a verdict and the output matches Output format; or a stop outcome is returned in its Output format shape |
+| Stop | No diff for the scope: `NO DIFF`; never review the whole repository instead. Write mode: the build or tests still fail after two attempts. A precondition fails: `NOT RUN` |
 | Boundaries | No correctness, security or performance review, and no merging of other reviewers' findings: that is `code:review` |
 
 ## Rules
@@ -86,7 +86,8 @@ Rules: 1 ?, 2 ?, 3 ?, 4 ?, 5 ?, 6 ?, 7 ?, 8 ?, 9 ?, 10 ?, 11 ?, 12 ?, 13 ?, 14 ?
 
 - Review mode, these lines and nothing else — no rewritten code, no offer to apply fixes: one line per violation `Blocker | file:line | code:rules N short name | problem, quoting the line | fix`, then the filled `Rules:` line, then `Verdict: PASS` (no violations) or `Verdict: FAIL`.
 - Write mode, these lines and nothing else: the filled `Rules:` line, then `Unfixed:` with the same finding lines, or `Unfixed: none`.
-- A brief that sets its own return format, size limit or no-findings line wins over the two shapes above: write violations in its format and keep the filled `Rules:` line as the only extra line.
+- A stop outcome, either mode, these lines and nothing else: one of `NO DIFF | command tried`, `BUILD FAILED | command | first error line`, `TESTS FAILED | command | first failing test`, `NOT RUN | reason`; then the `Rules:` line with every rule `N/A stopped`; then `Verdict: FAIL`.
+- A brief that sets its own return format, size limit or no-findings line wins over the review and write shapes above: write violations in its format and keep the filled `Rules:` line as the only extra line.
 
 ## Troubleshooting
 

@@ -4,12 +4,12 @@ description: >
   Implements an approved superpowers implementation plan through supervised subagents that follow
   the karpathy guidelines, ponytail and the owner's code rules, then gates the result with
   code:review.
-  Use when user says "write the code from the plan", "implement the plan", "code write", "execute
-  the plan", "build it from the plan", "напиши код по плану", "реализуй план", "выполни план",
-  "закодь по плану", "пиши по плану".
+  Use when user says "write the code from the plan", "code write", "build it from the plan",
+  "implement the plan with code:write", "напиши код по плану", "закодь по плану", "пиши по плану".
   Don't use when: there is no plan yet (use code:plan), the user only wants existing code reviewed
-  (use code:review), a skill pack is missing (use code:setup), or the change is small and needs no
-  plan (no skill; just make the edit).
+  (use code:review), a skill pack is missing (use code:setup), the user explicitly asks for a
+  superpowers execution skill (use it directly), or the change is small and needs no plan (no
+  skill; just make the edit).
 argument-hint: "[plan path]"
 metadata:
   version: 1.0.0
