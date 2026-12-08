@@ -5,6 +5,7 @@
 | Plugin | Description |
 |---|---|
 | [open-montage](plugins/open-montage) | Guided macOS and Windows setup of OpenMontage: service keys, toolchain, dependencies, `.env`, verification and optional local HyperFrames extras |
+| [code](plugins/code) | Coding pipeline setup → plan → write → review on top of superpowers, andrej-karpathy-skills, ponytail and lavish-axi: a visual plan, supervised subagents and explicit code rules |
 
 ## Installation
 

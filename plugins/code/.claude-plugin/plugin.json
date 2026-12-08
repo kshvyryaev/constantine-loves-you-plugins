@@ -1,0 +1,8 @@
+{
+  "name": "code",
+  "description": "Four-step coding pipeline of thin skills (setup, plan, write, review) that orchestrates superpowers, andrej-karpathy-skills, ponytail and lavish-axi through supervised subagents: a visual plan you correct in the browser, code written from that plan, and a review against explicit code rules.",
+  "version": "1.0.0",
+  "author": {
+    "name": "kshvyryaev"
+  }
+}
