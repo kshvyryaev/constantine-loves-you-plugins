@@ -84,10 +84,10 @@ Rules: 1 ?, 2 ?, 3 ?, 4 ?, 5 ?, 6 ?, 7 ?, 8 ?, 9 ?, 10 ?, 11 ?, 12 ?, 13 ?, 14 ?
 
 ## Output format
 
-- Review mode, these lines and nothing else — no rewritten code, no offer to apply fixes: one line per violation `Blocker | file:line | code:rules N short name | problem, quoting the line | fix`, then the filled `Rules:` line, then `Verdict: PASS` (no violations) or `Verdict: FAIL`.
-- Write mode, these lines and nothing else: the filled `Rules:` line, then `Unfixed:` with the same finding lines, or `Unfixed: none`.
+- Review mode, these lines and nothing else — no rewritten code, no offer to apply fixes: `Scope: base...head [+ uncommitted]`, then one line per violation `Blocker | file:line | code:rules N short name | problem, quoting the line | fix`, then the filled `Rules:` line, then `Verdict: PASS` (no violations) or `Verdict: FAIL`.
+- Write mode, these lines and nothing else: `Tests: command | result` or `Tests: NOT RUN | reason`, then the filled `Rules:` line, then `Unfixed:` with the same finding lines, or `Unfixed: none`.
 - A stop outcome, either mode, these lines and nothing else: one of `NO DIFF | command tried`, `BUILD FAILED | command | first error line`, `TESTS FAILED | command | first failing test`, `NOT RUN | reason`; then the `Rules:` line with every rule `N/A stopped`; then `Verdict: FAIL`.
-- A brief that sets its own return format, size limit or no-findings line wins over the review and write shapes above: write violations in its format and keep the filled `Rules:` line as the only extra line.
+- A brief that sets its own return format, size limit or no-findings line wins over the review and write shapes above: write violations in its format and keep the `Scope:` or `Tests:` line and the filled `Rules:` line as the only extra lines.
 
 ## Troubleshooting
 
@@ -102,6 +102,7 @@ Rules: 1 ?, 2 ?, 3 ?, 4 ?, 5 ?, 6 ?, 7 ?, 8 ?, 9 ?, 10 ?, 11 ?, 12 ?, 13 ?, 14 ?
 Review mode. Input: scope `main...HEAD plus uncommitted`. Output:
 
 ```text
+Scope: main...HEAD + uncommitted
 Blocker | src/orders/OrderFilter.cs:41 | code:rules 2 single responsibility | `if (!IsValid(order)) return Reject();` the filter also validates | move the check into the order validator, call it from the handler
 Blocker | src/config/LimitsLoader.cs:17 | code:rules 4 explicit only | `catch { return Limits.Default; }` hides a failed load | remove the catch, let the load fail
 Rules: 1 OK, 2 VIOLATED, 3 OK, 4 VIOLATED, 5 OK, 6 OK, 7 OK, 8 OK, 9 OK, 10 OK, 11 OK, 12 OK, 13 N/A no tests in diff, 14 OK
@@ -111,6 +112,7 @@ Verdict: FAIL
 Write mode. Input: plan task 3, files `src/limits/`. Output:
 
 ```text
+Tests: dotnet test tests/Limits | 12 passed
 Rules: 1 OK, 2 OK, 3 OK, 4 VIOLATED, 5 OK, 6 OK, 7 OK, 8 OK, 9 OK, 10 OK, 11 OK, 12 OK, 13 OK, 14 OK
 Unfixed: Blocker | src/limits/LimitStore.cs:23 | code:rules 4 explicit only | `return cached ?? Limits.Default;` falls back when the key is missing | throw here; needs `src/cache/` to stop returning null, which is outside task 3
 ```
