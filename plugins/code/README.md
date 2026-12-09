@@ -33,3 +33,11 @@ A coding pipeline of thin skills over four packs: [superpowers](https://github.c
 ```
 
 The skills are written in English, trigger on English and Russian requests and reply in your language.
+
+## Evals
+
+```shell
+bash plugins/code/evals/sync-packs.sh
+claude plugin eval plugins/code --scaffold --allow-tools Bash Write Edit WebFetch
+```
+
