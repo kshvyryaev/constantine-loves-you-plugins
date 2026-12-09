@@ -15,10 +15,9 @@ Thin layer: superpowers writes the spec and plan, lavish shows them, the user co
 
 **You talk to the user; subagents write files.** A subagent that returns nothing usable: re-dispatch it once, then stop and report.
 
-**Missing skill?** If `superpowers:brainstorming`, `superpowers:writing-plans`, `lavish` or the `lavish-axi` CLI is absent, stop and point to `/code:setup`. Names are today's; if a pack renamed a skill, take the one whose description matches the purpose.
-
 ## Steps
 
+0. **Check first, before brainstorming.** Run `lavish-axi --version` and look for `superpowers:brainstorming`, `superpowers:writing-plans` and `lavish` in your skills list. The command fails or a skill is absent: name what is missing, tell the user to run `/code:setup`, and stop. Names are today's; if a pack renamed a skill, take the one whose description matches the purpose.
 1. **Brainstorm yourself** with `superpowers:brainstorming` until it has written the spec; stop at its hand-off. Codebase questions go to read-only subagents.
 2. **Plan in a subagent** with `superpowers:writing-plans` from the spec path, skipping its execution hand-off. Return: plan path, task ids.
 3. **Visual in a subagent** with `lavish`: input the spec and plan paths and the Visual rules below, verbatim; write the HTML only, do not run `lavish-axi`. Return: HTML path.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.1 — 2026-12-10
+
+### Added
+
+- `evals/`: four `claude plugin eval` cases (setup, plan without the lavish CLI, write without a plan, write end to end on a small repo) and `evals/sync-packs.sh`, which copies the installed packs in for the runs.
+
+### Fixed
+
+- `plan` checks `lavish-axi` and the pack skills before brainstorming and stops with `/code:setup`; before, it brainstormed first and once carried on without the CLI.
+- `setup` counts the CLI as present only when `lavish-axi --version` exits 0.
+
 ## 2.0.0 — 2026-12-09
 
 ### Changed
