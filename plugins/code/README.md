@@ -1,54 +1,35 @@
 # code
 
-A coding pipeline of thin skills that drive four skill packs — [superpowers](https://github.com/obra/superpowers), [andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills), [ponytail](https://github.com/DietrichGebert/ponytail) and [lavish-axi](https://github.com/kunchenguid/lavish-axi) — through supervised subagents.
+A coding pipeline of thin skills over four packs: [superpowers](https://github.com/obra/superpowers), [andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills), [ponytail](https://github.com/DietrichGebert/ponytail) and [lavish-axi](https://github.com/kunchenguid/lavish-axi). The skills only route work to those packs; the packs do the work.
 
 ```
-/code:setup  →  /code:plan  →  /code:write  →  /code:review
- packs ready     spec + plan     code from      four reviewers,
-                 + visual plan   the plan       one verdict
-                 you correct                    (also the final gate of write)
+/code:setup  →  /code:plan              →  /code:write
+ packs ready     superpowers plan          code from the plan → MR →
+                 + lavish visual you        2 fresh reviewers → fixes,
+                 correct in the browser     at most 3 rounds
 ```
 
 | Skill | What it does |
 |---|---|
-| `code:setup` | Checks that the four packs are installed and installs the missing pieces with your consent |
-| `code:plan` | Brainstorms the task with you, writes a superpowers spec and plan, draws a compact visual plan in lavish-axi; your notes on the visual are written back into the plan |
-| `code:write` | Implements the plan task by task in subagents that follow the karpathy guidelines, ponytail and `code:rules`, verifies, then runs `code:review` until it passes |
-| `code:review` | Runs four read-only reviewers in parallel (superpowers, ponytail, karpathy, `code:rules`) and merges their findings into Blocker / Should fix / Nit with `file:line` evidence; fixes only on request |
-| `code:rules` | Internal. The code rules both `write` and `review` load: one concern in one place, single responsibility, explicit behaviour only, clear names and small methods, smallest diff |
-
-The main agent only supervises: every stage runs in subagents, so its context stays small. The skills name each pack capability by purpose and resolve the actual skill at run time, so they keep working when a pack renames or reshuffles its skills.
-
-## Requirements
-
-- [superpowers](https://github.com/obra/superpowers): planning, execution, verification and review skills
-- [andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills): the guidelines skill
-- [ponytail](https://github.com/DietrichGebert/ponytail): the coding skill and the review skill
-- [lavish-axi](https://github.com/kunchenguid/lavish-axi): the `lavish` skill and the `lavish-axi` CLI
-
-They are not declared as plugin dependencies: `code:setup` finds what is missing and installs it for you.
+| `code:setup` | Checks the four packs and installs the missing ones with your consent |
+| `code:plan` | superpowers brainstorming and plan, drawn as a compact lavish visual; your notes rewrite the plan, then the picture |
+| `code:write` | superpowers executes the plan with karpathy, ponytail and [`rules.md`](skills/write/rules.md); opens a draft MR; two independent reviewers check it and a fixer answers them, at most 3 rounds |
 
 ## Installation
 
 ```shell
 /plugin marketplace add https://github.com/kshvyryaev/constantine-loves-you-plugins
 /plugin install code@constantine-loves-you-plugins
+/code:setup
 ```
 
 ## Usage
 
 ```
-/code:setup
 /code:plan add rate limiting to the public API
 /code:write
-/code:review
-review this branch and fix what you find
-настрой плагин code
 спланируй задачу: добавить лимит запросов в публичный API
 напиши код по плану
-сделай ревью ветки
 ```
 
-Skills: `code:setup`, `code:plan`, `code:write`, `code:review` (and the internal `code:rules`). The skills are written in English, trigger on English and Russian requests and reply in your language.
-
-Start with `/code:setup` once; after it reports all four packs `OK`, use `plan → write → review` per task.
+The skills are written in English, trigger on English and Russian requests and reply in your language.

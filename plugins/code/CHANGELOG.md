@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.0 — 2026-12-09
+
+### Changed
+
+- Every skill rewritten as a thin layer over the packs, about 30–40 lines each.
+- `write` now runs the whole loop: implement → draft MR → two fresh reviewers (superpowers + rules, ponytail-review + karpathy) → fixer, at most 3 rounds.
+- Code rules moved to `skills/write/rules.md`, rebuilt from the owner's review comments on the last 20 MRs.
+
+### Removed
+
+- `review` and `rules` skills (merged into `write`).
+
 ## 1.0.0 — 2026-12-08
 
 ### Added
