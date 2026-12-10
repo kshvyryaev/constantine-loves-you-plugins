@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0 — 2026-12-10
+
+### Added
+
+- `hooks/`: a SessionStart hook that runs once a day in the background. It updates global skills (`npx skills update -g`) and a global `lavish-axi` npm install, if there is one.
+- `setup` turns on marketplace auto-update (`autoUpdate: true` in `extraKnownMarketplaces`) for every pack installed as a plugin. Its table shows an auto-update status for each pack.
+
+### Changed
+
+- The `lavish-axi` CLI is no longer installed. `setup` and `plan` run it through `npx -y lavish-axi`, which fetches the latest release, so the `EACCES` fallback from 2.0.2 is gone.
+- Skill-form packs are installed globally (`-g`), so the daily hook updates them.
+
 ## 2.0.2 — 2026-12-10
 
 ### Changed

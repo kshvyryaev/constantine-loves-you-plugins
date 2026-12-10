@@ -1,7 +1,7 @@
 {
   "name": "code",
   "description": "Three thin skills (setup, plan, write) over superpowers, andrej-karpathy-skills, ponytail and lavish-axi: a visual plan you correct in the browser, then code, a draft MR and up to three rounds of independent review and fixes.",
-  "version": "2.0.2",
+  "version": "2.1.0",
   "author": {
     "name": "kshvyryaev"
   }
