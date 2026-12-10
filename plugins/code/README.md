@@ -11,7 +11,7 @@ A coding pipeline of thin skills over four packs: [superpowers](https://github.c
 
 | Skill | What it does |
 |---|---|
-| `code:setup` | Checks the four packs and installs the missing ones with your consent |
+| `code:setup` | Checks the four packs and installs the missing ones without asking, the lavish-axi CLI included |
 | `code:plan` | superpowers brainstorming and plan, drawn as a compact lavish visual; your notes rewrite the plan, then the picture |
 | `code:write` | superpowers executes the plan with karpathy, ponytail and [`rules.md`](skills/write/rules.md); opens a draft MR; two independent reviewers check it and a fixer answers them, at most 3 rounds |
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.2 — 2026-12-10
+
+### Changed
+
+- `setup` installs every missing pack and the `lavish-axi` CLI without asking.
+- When `npm install -g` fails with `EACCES` or `EPERM`, `setup` installs the CLI to `~/.local` and adds `~/.local/bin` to PATH in the shell rc. It never uses `sudo` or `npm config set prefix`.
+
 ## 2.0.1 — 2026-12-10
 
 ### Added
