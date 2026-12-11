@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.2.0 — 2026-12-11
+
+### Changed
+
+- `write/rules.md` was refreshed from the owner's review comments on his MRs for 2026-12-04..11: 57 MRs, 128 comments. It still has 8 rules in karpathy style and is ordered by frequency.
+  - New rule 4, "Every line answers to the task" (14 comments in 6 MRs). Drive-by edits, extra logs, `try/catch`, converters and needless optimization are Blockers.
+  - New points:
+    - a blank line between steps (rule 2);
+    - infrastructure in the common module (rule 3);
+    - a request → response client contract, and localization with English in code (rule 5);
+    - `required` instead of `= null!`, and an enum for a closed set (rule 6);
+    - a service behind an interface with no static (rule 7);
+    - the same order in cache keys (rule 8).
+  - Removed "duplicate rather than abstract": it got no support this week, and its useful part is now in rule 4.
+
 ## 2.1.1 — 2026-12-11
 
 ### Fixed
