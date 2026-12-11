@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.1 — 2026-12-11
+
+### Fixed
+
+- `setup` reported auto-update as on for a global skill that `npx skills` did not track (`Source: untracked`), which the daily hook skips. It now checks `npx -y skills ls -g` and reinstalls such a skill with the README's `npx skills add … -g -y`, so the lock file tracks it.
+
 ## 2.1.0 — 2026-12-10
 
 ### Added
