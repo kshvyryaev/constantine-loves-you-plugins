@@ -17,12 +17,13 @@ Thin check over four packs. Reply in the user's language.
 | [superpowers](https://github.com/obra/superpowers) | plan, write | skills named `superpowers:*` for brainstorming, writing plans, subagent-driven development, code review |
 | [andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | write | a skill whose name contains `karpathy` |
 | [ponytail](https://github.com/DietrichGebert/ponytail) | write | skills `ponytail` and `ponytail-review` (any prefix) |
-| [lavish-axi](https://github.com/kunchenguid/lavish-axi) | plan | a skill named `lavish`, and `lavish-axi --version` exits 0 |
+| [lavish-axi](https://github.com/kunchenguid/lavish-axi) | plan | a skill named `lavish`, and `npx -y lavish-axi --version` exits 0 |
 
-1. **Check.** Match each row against the session's available-skills list. When `lavish-axi --version` does not exit 0, the row is `MISSING: lavish-axi CLI` with its error line. Show one table: `pack | status (OK / MISSING: what) | install form found`.
-2. **Install every missing row now, without asking.**
-   - Skill packs: commands come from the pack's README, never from memory, via a subagent that returns only the commands. Keep the install form already present; never add a second one. A pack with no form yet: the README's Claude Code plugin form if it has one, else its skills form.
-   - CLI: `npm install -g lavish-axi`. On `EACCES` or `EPERM` run `npm install -g --prefix ~/.local lavish-axi` once; if `~/.local/bin` is not on PATH, append `export PATH="$HOME/.local/bin:$PATH"` to the rc file of `$SHELL`. Present only when `lavish-axi --version` or `~/.local/bin/lavish-axi --version` exits 0.
-   - Never `sudo`, never `npm config set prefix`. Any other failure: report its error line and move on to the next row.
-3. **Update** only on `update` or an explicit request; warn that a bare-skill update overwrites local edits.
-4. **Finish.** Show the table again with each install result. After any install: tell the user to restart the session and run `/code:setup` again. All rows `OK`: next step `/code:plan`, or the skill that sent the user here.
+1. **Check.** Match each row against the session's available-skills list. When `npx -y lavish-axi --version` does not exit 0, the row is `MISSING: lavish-axi CLI` with its error line. Show one table: `pack | status (OK / MISSING: what) | install form | auto-update`.
+2. **Install every missing row now, without asking.** Commands come from the pack's README, never from memory, via a subagent that returns only the commands. Keep the install form already present; never add a second one. A pack with no form yet: the README's Claude Code plugin form if it has one, else its skills form with `-g`. The CLI is never installed: `lavish` runs it through `npx -y lavish-axi`, which fetches the latest release. Never `sudo`. A failed command: report its error line and move on to the next row.
+3. **Turn on auto-update, without asking.**
+   - Plugin form: in `~/.claude/settings.json` set `"autoUpdate": true` on the pack marketplace's entry under `extraKnownMarketplaces`, keeping its `source` (copy it from `~/.claude/plugins/known_marketplaces.json` when the entry is missing). `claude-plugins-official` auto-updates already.
+   - Global skills and a global `lavish-axi` npm install: this plugin's SessionStart hook updates them once a day. Nothing to set.
+   - Fill each row's `auto-update` cell: `on: <how>` or `off: <reason>` (a project-level skills install, no marketplace entry, a failed write).
+4. **Update now** only on `update` or an explicit request: run the README's update commands; warn that a bare-skill update overwrites local edits.
+5. **Finish.** Show the table again with each result. After any install or settings change: tell the user to restart the session. All rows `OK`: next step `/code:plan`, or the skill that sent the user here.
