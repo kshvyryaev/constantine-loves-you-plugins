@@ -13,7 +13,7 @@ A coding pipeline of thin skills over four packs: [superpowers](https://github.c
 |---|---|
 | `code:setup` | Checks the four packs, installs the missing ones and turns on auto-update, all without asking |
 | `code:plan` | superpowers brainstorming and plan, drawn as a compact lavish visual; your notes rewrite the plan, then the picture |
-| `code:write` | superpowers executes the plan with karpathy, ponytail and [`rules.md`](skills/write/rules.md); opens a draft MR; two independent reviewers check it and a fixer answers them, at most 3 rounds |
+| `code:write` | superpowers executes the plan with karpathy, ponytail and [`rules.md`](skills/write/rules.md); runs only the tests covering each change; opens a draft MR; two independent reviewers and the MR's CI pipeline check it and a fixer answers them, at most 3 rounds |
 
 ## Installation
 

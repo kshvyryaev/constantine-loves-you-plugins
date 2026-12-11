@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.0 — 2026-12-12
+
+### Changed
+
+- `write`: implementers and the fixer run only the tests covering their change, never the full suite. This overrides superpowers' "full suite before committing", which used to run up to 8 times per `/code:write`.
+- `write`: the full suite is the MR pipeline's job. The pipeline runs alongside each review round, and a failed job is a Blocker for the fixer. With no remote and no CI config, the full suite runs locally once before the MR.
+- `write`: the report includes the CI status and the pipeline link.
+
 ## 2.2.0 — 2026-12-11
 
 ### Changed
