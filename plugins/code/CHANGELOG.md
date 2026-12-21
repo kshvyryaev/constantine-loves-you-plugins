@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.0 — 2026-12-21
+
+### Changed
+
+- `plan`: lavish is the conversation surface from the first brainstorming question. Questions, playback, approaches, the builder check's questions and spec approval go into the lavish page, not the chat; brainstorming's Visual Companion is never offered. The plan visual later replaces the conversation blocks in the same session.
+- `plan` and `setup` call `lavish-axi` directly, never through `npx`: RTK's hook rewrites `npx`. `setup` installs the CLI with `npm i -g lavish-axi`; the daily hook already updates that install. This reverts the `npx` choice from 2.1.0.
+
 ## 2.3.0 — 2026-12-12
 
 ### Changed
